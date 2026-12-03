@@ -1,0 +1,587 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .radio-focus {
+    @apply ring-2 ring-primary ring-offset-2;
+  }
+}
+
+/* 基础样式重置 - 采用现代Normalize思路 */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* 颜色变量定义（统一命名规范，增加透明度变量） */
+:root {
+    --color-primary: #3b82f6; /* 主蓝色 */
+    --color-primary-light: rgba(59, 130, 246, 0.1); /* 淡蓝背景 */
+    --color-primary-medium: rgba(59, 130, 246, 0.2); /* 中淡蓝边框 */
+    --color-secondary: #64748b;
+    --color-accent: #10b981;
+    --color-done: #dbeafe; /* 浅蓝（已完成标记） */
+    --color-done-correct: #d1fae5; /* 做对淡绿 */
+    --color-done-incorrect: #fee2e2; /* 做错淡红 */
+    --color-disabled: #e5e7eb;
+    --color-mode: #8b5cf6; /* 模式切换按钮紫色 */
+    --color-topic: #2563eb; /* 题型切换按钮蓝色（与主色协调） */
+    --color-white: #ffffff;
+    --color-gray-100: #f3f4f6;
+    --color-gray-200: #e5e7eb;
+    --color-gray-300: #d1d5db;
+    --color-gray-700: #374151;
+    --color-gray-800: #1f2937;
+    --color-red-50: #fef2f2;
+    --color-red-200: #fecaca;
+    --color-red-700: #b91c1c;
+    --color-red-500: #ef4444;
+    --color-green-800: #166534;
+    --color-blue-50: #eff6ff;
+    --color-blue-600: #2563eb;
+}
+
+/* 基础样式 */
+body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background-color: var(--color-gray-100);
+    color: var(--color-gray-800);
+    line-height: 1.5;
+}
+
+/* 通用工具类 */
+.hidden {
+    display: none !important;
+}
+
+.container {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+/* 头部样式 */
+header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background-color: var(--color-white);
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+    padding: 0.75rem 1rem;
+}
+
+.header-content {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+
+.upload-btn {
+    display: inline-block;
+    padding: 12px 24px; /* 内边距 */
+    background-color: #3b82f6; /* 蓝色背景（与主色一致） */
+    color: white; /* 白色文字 */
+    border-radius: 8px; /* 圆角 */
+    font-size: 16px; /* 字体大小 */
+    font-weight: 500; /* 字体粗细 */
+    cursor: pointer; /* 鼠标指针 */
+    transition: background-color 0.3s ease; /*  hover 过渡效果 */
+    border: none; /* 无边框 */
+    outline: none; /* 无外边框 */
+}
+        
+/* 上传按钮 hover 效果（加深蓝色） */
+.upload-btn:hover {
+    background-color: #2563eb; /* 深蓝色 hover 状态 */
+}
+
+/* 2. 组号导航按钮（左侧） */
+.number-btn {
+  width: 100%;
+  padding: 0.5rem;
+  background-color: #e5e7eb;
+  color: #3b82f6;
+  border-radius: 0.25rem;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-size: 1rem; /* 统一加大字号 */
+  font-weight: 500;
+  text-align: center;
+  border: none;
+  outline: none;
+  cursor: pointer;
+}
+.number-btn:hover {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+}
+.number-btn-active {
+  background-color: var(--color-primary);
+  color: var(--color-white) !important;
+}
+.number-btn-active:hover {
+  background-color: var(--color-accent);
+}
+.number-btn-done {
+  background-color: var(--color-done);
+  color: #1e40af;
+}
+.number-btn-done-correct {
+  background-color: var(--color-done-correct);
+  color: #065f46;
+}
+.number-btn-done-incorrect {
+  background-color: var(--color-done-incorrect);
+  color: #991b1b;
+}
+
+/* 顶部导航按钮（题库/模式/题型/题量） */
+.theme-toggle-btn {
+    min-width: 120px;
+    width: 120px;
+}
+.reset-btn,
+.nav-btn, 
+.mode-toggle-btn,
+.topic-btn, 
+.theme-toggle-btn,
+.question-count-toggle-btn,
+.show-explain-btn,
+.current-question-display,
+.score-display,
+.exam-countdown {
+  height: 3rem;
+  padding: 0.375rem 0.75rem;
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  border-radius: 0.375rem;
+  font-size: 1.2rem;
+  font-weight: 500;
+  border: none;
+  outline: none;
+  transition: all 0.2s ease;
+  margin: 0 2px;
+}
+
+.reset-btn:hover,
+.nav-btn:hover,
+.exam-countdown:hover,
+.theme-toggle-btn:hover,
+.mode-toggle-btn:hover,
+.topic-btn:hover,
+.question-count-toggle-btn:hover {
+  background-color: var(--color-accent);
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+}
+
+/* 底部导航按钮样式 */
+.bottom-nav-btn {
+  padding: 0.375rem 1rem;
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  border-radius: 0.375rem;
+  font-size: 1.2rem;
+  font-weight: 500;
+  border: none;
+  outline: none;
+  transition: all 0.2s ease;
+  
+}
+.bottom-nav-btn:hover {
+  background-color: var(--color-accent);
+  transform: translateY(-1px);
+}
+
+.bottom-btn-group {
+  display: flex;
+  gap: 8px; /* 按钮之间的间距（可选调整） */
+  margin-right: 16px; /* 导航按钮与数字按钮的整体间距（核心！） */
+}
+
+/* 组内题号按钮样式 */
+.group-question-btn,
+.group-question-btn-view {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem; 
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+  outline: none;  
+}
+
+.group-question-btn,
+.group-question-btn-view {
+  background-color: #e5e7eb;
+  color: #3b82f6;
+}
+.group-question-btn:hover,
+.group-question-btn-view:hover {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+}
+.group-question-btn-active,
+.group-question-btn-view-active  {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+}
+.group-question-btn-active:hover,
+.group-question-btn-view-active:hover {
+  background-color: var(--color-accent);
+}
+.group-question-btn-done {
+  background-color: var(--color-done);
+  color: #1e40af;
+}
+.group-question-btn-done-correct {
+  background-color: var(--color-done-correct);
+  color: #065f46;
+}
+.group-question-btn-done-incorrect {
+  background-color: var(--color-done-incorrect);
+  color: #991b1b;
+}
+
+
+
+/* 题目选项样式 */
+.option-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    padding: 1rem;
+    border: 1px solid var(--color-gray-200);
+    border-radius: 0.5rem;
+    background-color: var(--color-white);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.option-item:hover {
+    background-color: var(--color-primary-light);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.option-item-view {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    padding: 1rem;
+    border: 1px solid var(--color-gray-200);
+    border-radius: 0.5rem;
+    background-color: var(--color-primary-light);
+    cursor: default;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.option-item-correct {
+  background-color: #d1fae5;
+  border-color: #10b981;
+  color: #065f46;
+}
+.option-item-incorrect {
+  background-color: #fee2e2;
+  border-color: #ef4444;
+  color: #991b1b;
+}
+
+.option-letter {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background-color: var(--color-primary-light);
+    color: var(--color-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 0.75rem;
+    font-weight: 500;
+}
+
+
+
+/* 输入框样式 */
+.question-input {
+    width: 10rem;
+    height: 2.25rem;
+    padding: 0;
+    text-align: center;
+    border: none;
+    border-bottom: 2px solid var(--color-primary);
+    background-color: transparent;
+    color: var(--color-gray-800);
+    font-weight: 500;
+    font-size: 1.125rem;
+    transition: all 0.3s ease;
+    margin: 0 0.25rem;
+    outline: none;
+}
+
+.question-input:focus {
+    border-color: rgba(59, 130, 246, 0.8);
+}
+
+.question-input-view {
+    width: 10rem;
+    height: 2.25rem;
+    padding: 0;
+    text-align: center;
+    border: none;
+    border-bottom: 2px solid var(--color-gray-300);
+    background-color: var(--color-primary-light);
+    color: var(--color-primary);
+    font-weight: 500;
+    font-size: 1.125rem;
+    margin: 0 0.25rem;
+    cursor: default;
+}
+
+/* 文本说明样式 - 全部改为淡蓝色系 */
+.explain-text {
+    margin-top: 1rem;
+    padding: 0.75rem;
+    background-color: var(--color-primary-light); /* 淡蓝背景 */
+    border-radius: 0.5rem;
+    font-size: 1rem;
+    color: var(--color-primary); /* 蓝色文字 */
+    border: 1px solid var(--color-primary-medium); /* 淡蓝边框 */
+}
+
+.result-summary {
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    background-color: var(--color-primary-light); /* 淡蓝背景 */
+    color: var(--color-primary); /* 蓝色文字 */
+    border: 1px solid var(--color-primary-medium); /* 淡蓝边框 */
+}
+
+/* 答题反馈样式 - 淡蓝背景 */
+#answer-feedback {
+    background-color: var(--color-primary-light) !important; /* 强制淡蓝背景 */
+    color: var(--color-primary) !important; /* 蓝色文字 */
+    border: 1px solid var(--color-primary-medium) !important; /* 淡蓝边框 */
+}
+
+/* 题目区块样式 */
+.question-block {
+    background-color: var(--color-white);
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+    padding: 1.5rem;
+}
+
+/* 图片样式 */
+.comprehensive-image {
+    width: auto;
+    height: auto;
+    margin: 1rem 0;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+    border: 1px solid var(--color-primary-medium);
+}
+
+/* 布局容器样式 */
+.main-content {
+    display: flex;
+    flex-grow: 1;
+    gap: 1rem;
+    padding: 1rem;
+    height: calc(100vh - 100px);
+    overflow: hidden;
+}
+
+.sidebar {
+    width: 100%;
+    max-width: 200px;
+    background-color: var(--color-white);
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+    padding: 0.75rem 0.5rem;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.main-area {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+}
+
+.group-buttons-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+    flex-grow: 1;
+    overflow-y: auto;
+    padding-bottom: 0.5rem;
+    align-content: flex-start;
+}
+
+.group-question-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    max-width: calc(100% - 216px);
+    max-height: 80px;
+    align-content: flex-start;
+}
+
+/* 表单样式 */
+.form-checkbox,
+.form-radio {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--color-primary);
+    transition: all 0.2s ease;
+    margin-right: 0.75rem;
+}
+
+.form-checkbox:focus,
+.form-radio:focus {
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+    outline: none;
+}
+
+/* 反馈样式 */
+.answer-view-style {
+    background-color: var(--color-blue-50);
+    color: var(--color-blue-600);
+    font-weight: 500;
+    padding: 0 0.25rem;
+    border-radius: 0.25rem;
+}
+
+/* 加载动画 */
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.animate-spin {
+    animation: spin 1s linear infinite;
+}
+
+/* 响应式调整 */
+@media (max-width: 1024px) {
+    .main-content {
+        flex-direction: column;
+    }
+    
+    .sidebar {
+        max-width: 100%;
+        height: auto;
+        margin-bottom: 1rem;
+    }
+    
+    .group-buttons-container {
+        max-height: 120px;
+    }
+    
+    .group-question-container {
+        max-width: 100%;
+    }
+    
+    .bottom-btn-group {
+        width: 100%;
+        justify-content: center;
+        margin-bottom: 0.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .header-content {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    
+    .btn {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+    }
+    
+    .score-display,
+    .current-question-display {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+    }
+    
+    .group-question-container {
+        max-height: 100px;
+    }
+}
+
+/* 反馈容器样式（独立区块） */
+#feedback-container {
+    background-color: #eff6ff; /* 淡蓝色背景 */
+    border: 1px solid #bfdbfe; /* 淡蓝边框（与背景协调） */
+    margin-top: 1rem; /* 与题目区域拉开间距 */
+}
+
+/* 反馈内容样式（细化） */
+#answer-feedback {
+    background-color: transparent !important; /* 继承容器背景，避免重复颜色 */
+    color: #1e40af !important; /* 深蓝色文字（与淡蓝背景对比清晰） */
+    padding: 0; /* 容器已带padding，避免嵌套边距 */
+}
+
+/* 替换之前的.upload-btn样式，1:1匹配样板按钮 */
+.upload-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 6px; /* 样板小圆角 */
+    padding: 0.6rem 1.8rem; /* 样板小尺寸 */
+    font-size: 1rem; /* 样板文字大小 */
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    width: auto; /* 样板按钮不占满宽度，仅适配内容 */
+    margin-bottom: 1.5rem;
+    box-sizing: border-box;
+}
+.upload-btn:hover {
+    background-color: #2563eb;
+    transform: none; /* 样板按钮hover无位移 */
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.15); /* 样板hover淡阴影 */
+}
+.upload-btn i {
+    margin-right: 0.6rem;
+    font-size: 1.1rem; /* 样板图标大小 */
+}
+.option-letter-correct {
+  background-color: #10b981;
+  color: #ffffff;
+}
+.option-letter-incorrect {
+  background-color: #ef4444;
+  color: #ffffff;
+}
+
+/* 填空答对背景 */
+.answer-correct {
+  background-color: var(--color-primary-light) !important;
+}
+/* 填空答错背景 */
+.answer-incorrect {
+  background-color: var(--color-red-50) !important;
+}
