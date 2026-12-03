@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>计算机三级练习</title>
+    <link href="./lib/tailwind.min.css" rel="stylesheet">
+    <link href="./lib/custom-1.css" rel="stylesheet">
+    <link href="./lib/font-awesome.min.css" rel="stylesheet">
+    <script src="./lib/xlsx.full.min.js"></script>
+    <link rel="icon" href="./lib/333.ico" type="image/x-icon">    
+</head>
+<body class="bg-gray-50 font-sans flex flex-col m-0 h-screen overflow-hidden">
+    
+<!-- 考试日期弹窗 -->
+<div id="exam-date-modal" class="fixed inset-0 bg-black/50 z-60 flex items-center justify-center hidden">
+    <div class="bg-white rounded-xl shadow-lg p-6 w-full max-w-md">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl font-bold text-gray-800">设置考试日期</h3>
+            <button id="close-modal-btn" class="text-gray-500 hover:text-gray-700">
+                <i class="fa fa-times text-xl"></i>
+            </button>
+        </div>
+        <div class="mb-6">
+            <label class="block text-gray-700 mb-2">选择考试月份和日期</label>
+            <div class="flex gap-4">
+                <select id="exam-month" class="w-1/3 p-2 border border-gray-300 rounded-lg"></select>
+                <select id="exam-day" class="w-1/3 p-2 border border-gray-300 rounded-lg"></select>
+            </div>
+        </div>
+        <div class="flex justify-end">
+            <button id="save-exam-date-btn" class="nav-btn btn">保存设置</button>
+        </div>
+    </div>
+</div>
+
+    <header class="sticky top-0 z-20 bg-white shadow-sm px-2 py-3">
+        <div class="container mx-auto max-w-7xl">
+            <div class="flex flex-wrap justify-center items-center gap-2">
+                <div class="flex flex-wrap gap-2 justify-center">
+                    <button id="exam-countdown" class="exam-countdown" title="点击修改考试日期">
+                        离考试：<span id="days-until-exam">0</span>天
+                    </button>
+                    <a href="./四级嵌入式.html" class="mode-toggle-btn flex items-center justify-center" title="切换到四级嵌入式">计算机三级</a>
+                    <button id="category-toggle-btn" class="theme-toggle-btn" title="切换到Linux">信息安全</button> 
+                    <button id="topic-toggle-btn" class="topic-btn " >填空题</button>               
+                    <button id="mode-toggle-btn" class="mode-toggle-btn" >练习模式</button>        
+                    <button id="question-count-toggle" class="theme-toggle-btn" >每组10题</button>                
+                    <div id="current-question-display" class="current-question-display  flex items-center">01-01</div>
+                    <div id="current-score" class="score-display  flex items-center"> 本组得分：
+                        <span id="score-text-display" style="display: inline-block; width: 55px; ">0/0</span>
+                        <span id="score-value" class="hidden">0</span>
+                    </div>
+                    <button id="reset-current-group" class="reset-btn" title="清空当前组的已做题记录">本组记录清零</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex-grow container mx-auto px-2 py-3 max-w-7xl flex flex-col lg:flex-row gap-3 overflow-hidden">
+        <div class="w-full lg:w-1/5 bg-white rounded-lg shadow-sm px-3 py-2 flex flex-col h-[calc(100vh-100px)]">
+                <h3 class="text-gray-700 font-medium mb-3 ml-1 flex items-center text-xl">
+                <i class="fa fa-list-ol mr-2 text-primary"></i>组号导航
+                </h3>
+            <div id="group-buttons" class="grid grid-cols-4 gap-y-2 gap-x-1 flex-grow overflow-y-auto pb-2 content-start">
+            </div>
+        </div>
+        
+        <div class="w-full lg:w-4/5 flex flex-col h-[calc(100vh-100px)] overflow-hidden">
+            <div id="question-container" class="bg-white rounded-lg shadow-sm overflow-hidden flex flex-col h-full">
+                
+                <div id="quiz-content" class="hidden flex flex-col h-full">
+                    <div class="flex-grow overflow-y-auto p-4">
+                        <div id="question-content" class="mb-4">
+                            <div class="text-xl leading-relaxed mb-6" id="question-text">
+                            </div>
+                            
+                            <div id="options-container" class="mb-6 space-y-2 hidden">
+                            </div>
+                            
+                            <div id="image-container" class="mb-6 hidden">
+                                <img id="question-image" src="" alt="题目插图" class="max-w-full h-auto rounded-lg shadow-sm border border-primary/20">
+                                <div id="image-error" class="mt-2 text-base text-red-500 hidden"></div>
+                            </div>
+                            
+                            <div id="comprehensive-images-container" class="mb-6">
+                            </div>
+                            
+                            <div id="explain-container" class="mb-6 hidden">
+                                <div class="explain-text">                                   
+                                    <div id="explain-content" class="mt-2 whitespace-pre-line"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="feedback-container" class="hidden">
+                            <div id="answer-feedback">
+                            </div>
+                        </div>
+                        
+                        <div id="group-results" class="hidden question-block">
+                            <h3 class="text-lg font-medium mb-4 text-gray-800">本组答题结果</h3>
+                            <div id="summary" class="result-summary"></div>
+                            <div id="detailed-results" class="space-y-3 max-h-64 overflow-y-auto pr-2">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="border-t border-gray-200 p-4 bg-white">
+                        <div class="flex items-start w-full">
+                            <div class="bottom-btn-group">
+                                <button id="bottom-prev-question" class="bottom-nav-btn">
+                                    上一题
+                                </button>
+                                <button id="bottom-next-question" class="bottom-nav-btn">
+                                    下一题
+                                </button>
+                            </div>
+                            
+                            <div id="group-question-navigation" class="group-question-container">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="./lib/script2.js"></script>
+</body>
+</html>
