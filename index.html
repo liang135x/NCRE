@@ -2,16 +2,162 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>计算机三级练习</title>
     <link href="./lib/tailwind.min.css" rel="stylesheet">
     <link href="./lib/custom-1.css" rel="stylesheet">
     <link href="./lib/font-awesome.min.css" rel="stylesheet">
     <script src="./lib/xlsx.full.min.js"></script>
-    <link rel="icon" href="./lib/333.ico" type="image/x-icon">    
+    <link rel="icon" href="./lib/333.ico" type="image/x-icon">
+
+    <!-- ===== 响应式适配：电脑 / 平板 / 手机 ===== -->
+    <style>
+        html, body {
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
+
+        /* ---------- 平板及手机（<1024px）：纵向堆叠，页面可整体滚动 ---------- */
+        @media (max-width: 1023.98px) {
+            body {
+                height: auto !important;
+                overflow: auto !important;
+            }
+
+            /* 顶部工具栏：允许换行，按钮与状态条缩小 */
+            header {
+                padding: 0.5rem 0.5rem;
+            }
+            header .container {
+                max-width: 100%;
+            }
+            header .flex-wrap {
+                gap: 0.375rem;
+            }
+            .exam-countdown,
+            .mode-toggle-btn,
+            .theme-toggle-btn,
+            .topic-btn,
+            .reset-btn,
+            .nav-btn {
+                font-size: 0.8rem;
+                padding: 0.35rem 0.6rem;
+                white-space: nowrap;
+            }
+            .current-question-display,
+            .score-display {
+                font-size: 0.8rem;
+                padding: 0.35rem 0.5rem;
+            }
+            #score-text-display {
+                width: 44px;
+            }
+
+            /* 主体容器：去掉固定高度与横向锁定，纵向排列 */
+            .flex-grow.container {
+                height: auto !important;
+                overflow: visible !important;
+                flex-direction: column;
+                gap: 0.75rem;
+                padding: 0.5rem;
+            }
+
+            /* 左侧组号导航：受限高度，内部自行滚动，不再占满整屏 */
+            .sidebar-group {
+                width: 100% !important;
+                height: auto !important;
+                max-height: 32vh;
+            }
+            .sidebar-group h3 {
+                font-size: 1rem;
+                margin-bottom: 0.5rem;
+            }
+            #group-buttons {
+                grid-template-columns: repeat(6, minmax(0, 1fr));
+                gap-y: 0.375rem;
+                gap-x: 0.375rem;
+            }
+
+            /* 右侧题目区：占剩余可视高度，内部滚动 */
+            .question-panel {
+                width: 100% !important;
+                height: auto !important;
+                min-height: 60vh;
+                overflow: hidden;
+            }
+            #question-container,
+            #quiz-content {
+                height: 100% !important;
+            }
+
+            /* 题干与选项在小屏上的字号 */
+            #question-text {
+                font-size: 1.05rem;
+                line-height: 1.7;
+            }
+            #options-container .option-item,
+            #options-container button {
+                font-size: 0.95rem;
+            }
+
+            /* 图片不溢出 */
+            #question-image {
+                max-width: 100%;
+                height: auto;
+            }
+
+            /* 底部操作栏与题号导航允许换行 */
+            .bottom-btn-group,
+            #group-question-navigation {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+            .bottom-nav-btn {
+                font-size: 0.85rem;
+                padding: 0.4rem 0.8rem;
+            }
+
+            /* 弹窗在窄屏留出边距 */
+            #exam-date-modal > div {
+                width: calc(100% - 2rem);
+                max-width: 28rem;
+            }
+        }
+
+        /* ---------- 窄手机（<480px）：进一步收紧 ---------- */
+        @media (max-width: 479.98px) {
+            #group-buttons {
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+            }
+            #question-text {
+                font-size: 1rem;
+            }
+            .exam-countdown,
+            .mode-toggle-btn,
+            .theme-toggle-btn,
+            .topic-btn,
+            .reset-btn {
+                font-size: 0.75rem;
+                padding: 0.3rem 0.5rem;
+            }
+            .question-panel {
+                min-height: 55vh;
+            }
+        }
+
+        /* ---------- 桌面端（≥1024px）：保持原有单屏布局 ---------- */
+        @media (min-width: 1024px) {
+            .sidebar-group {
+                height: calc(100vh - 100px);
+            }
+            .question-panel {
+                height: calc(100vh - 100px);
+            }
+        }
+    </style>
 </head>
 <body class="bg-gray-50 font-sans flex flex-col m-0 h-screen overflow-hidden">
-    
+
 <!-- 考试日期弹窗 -->
 <div id="exam-date-modal" class="fixed inset-0 bg-black/50 z-60 flex items-center justify-center hidden">
     <div class="bg-white rounded-xl shadow-lg p-6 w-full max-w-md">
@@ -42,10 +188,10 @@
                         离考试：<span id="days-until-exam">0</span>天
                     </button>
                     <a href="./四级嵌入式.html" class="mode-toggle-btn flex items-center justify-center" title="切换到四级嵌入式">计算机三级</a>
-                    <button id="category-toggle-btn" class="theme-toggle-btn" title="切换到Linux">信息安全</button> 
-                    <button id="topic-toggle-btn" class="topic-btn " >填空题</button>               
-                    <button id="mode-toggle-btn" class="mode-toggle-btn" >练习模式</button>        
-                    <button id="question-count-toggle" class="theme-toggle-btn" >每组10题</button>                
+                    <button id="category-toggle-btn" class="theme-toggle-btn" title="切换到Linux">信息安全</button>
+                    <button id="topic-toggle-btn" class="topic-btn " >填空题</button>
+                    <button id="mode-toggle-btn" class="mode-toggle-btn" >练习模式</button>
+                    <button id="question-count-toggle" class="theme-toggle-btn" >每组10题</button>
                     <div id="current-question-display" class="current-question-display  flex items-center">01-01</div>
                     <div id="current-score" class="score-display  flex items-center"> 本组得分：
                         <span id="score-text-display" style="display: inline-block; width: 55px; ">0/0</span>
@@ -58,36 +204,36 @@
     </header>
 
     <div class="flex-grow container mx-auto px-2 py-3 max-w-7xl flex flex-col lg:flex-row gap-3 overflow-hidden">
-        <div class="w-full lg:w-1/5 bg-white rounded-lg shadow-sm px-3 py-2 flex flex-col h-[calc(100vh-100px)]">
+        <div class="sidebar-group w-full lg:w-1/5 bg-white rounded-lg shadow-sm px-3 py-2 flex flex-col h-[calc(100vh-100px)]">
                 <h3 class="text-gray-700 font-medium mb-3 ml-1 flex items-center text-xl">
                 <i class="fa fa-list-ol mr-2 text-primary"></i>组号导航
                 </h3>
             <div id="group-buttons" class="grid grid-cols-4 gap-y-2 gap-x-1 flex-grow overflow-y-auto pb-2 content-start">
             </div>
         </div>
-        
-        <div class="w-full lg:w-4/5 flex flex-col h-[calc(100vh-100px)] overflow-hidden">
+
+        <div class="question-panel w-full lg:w-4/5 flex flex-col h-[calc(100vh-100px)] overflow-hidden">
             <div id="question-container" class="bg-white rounded-lg shadow-sm overflow-hidden flex flex-col h-full">
-                
+
                 <div id="quiz-content" class="hidden flex flex-col h-full">
                     <div class="flex-grow overflow-y-auto p-4">
                         <div id="question-content" class="mb-4">
                             <div class="text-xl leading-relaxed mb-6" id="question-text">
                             </div>
-                            
+
                             <div id="options-container" class="mb-6 space-y-2 hidden">
                             </div>
-                            
+
                             <div id="image-container" class="mb-6 hidden">
                                 <img id="question-image" src="" alt="题目插图" class="max-w-full h-auto rounded-lg shadow-sm border border-primary/20">
                                 <div id="image-error" class="mt-2 text-base text-red-500 hidden"></div>
                             </div>
-                            
+
                             <div id="comprehensive-images-container" class="mb-6">
                             </div>
-                            
+
                             <div id="explain-container" class="mb-6 hidden">
-                                <div class="explain-text">                                   
+                                <div class="explain-text">
                                     <div id="explain-content" class="mt-2 whitespace-pre-line"></div>
                                 </div>
                             </div>
@@ -97,7 +243,7 @@
                             <div id="answer-feedback">
                             </div>
                         </div>
-                        
+
                         <div id="group-results" class="hidden question-block">
                             <h3 class="text-lg font-medium mb-4 text-gray-800">本组答题结果</h3>
                             <div id="summary" class="result-summary"></div>
@@ -105,7 +251,7 @@
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="border-t border-gray-200 p-4 bg-white">
                         <div class="flex items-start w-full">
                             <div class="bottom-btn-group">
@@ -116,7 +262,7 @@
                                     下一题
                                 </button>
                             </div>
-                            
+
                             <div id="group-question-navigation" class="group-question-container">
                             </div>
                         </div>
@@ -129,3 +275,4 @@
     <script src="./lib/script2.js"></script>
 </body>
 </html>
+<!-- （注：内容由AI生成） -->
